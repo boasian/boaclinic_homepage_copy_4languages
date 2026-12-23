@@ -80,8 +80,8 @@
   music.onplaying = music.onpause = label;
   document.body.append(toggle);
   label();
-  document.addEventListener('click', resume);
-  document.addEventListener('keydown', resume);
+  document.addEventListener('click', resume, true);
+  document.addEventListener('keydown', resume, true);
   document.addEventListener('visibilitychange', visibility);
   window.addEventListener('pageshow', play);
   play();
@@ -89,8 +89,8 @@
     muted = true;
     music.pause();
     toggle.remove();
-    document.removeEventListener('click', resume);
-    document.removeEventListener('keydown', resume);
+    document.removeEventListener('click', resume, true);
+    document.removeEventListener('keydown', resume, true);
     document.removeEventListener('visibilitychange', visibility);
     window.removeEventListener('pageshow', play);
   }
