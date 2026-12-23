@@ -42,8 +42,13 @@
       })), {duration, delay:-Math.random()*duration, iterations:Infinity});
     }
   }
-  const music = new Audio(new URL('../audio/boa-carol.mp3', document.currentScript.src).href);
+  const music = new Audio(new URL('../audio/silent-night.mp3', document.currentScript.src).href);
+  music.preload = 'auto';
   music.loop = true;
+  const credit = document.createElement('div');
+  credit.style.cssText = 'font-size:13px;line-height:1.5;margin-top:6px';
+  credit.innerHTML = '<a style="color:inherit;text-decoration:underline" href="https://commons.wikimedia.org/wiki/File:Hairy_Larry_Silent_Night_The_Gift.ogg" target="_blank" rel="noopener">Silent Night — Hairy Larry</a> · <a style="color:inherit;text-decoration:underline" href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a> · OGG → MP3';
+  (document.getElementById('footer_description_wrap') || document.body).append(credit);
   music.volume = 0.26;
   const toggle = document.createElement('button');
   toggle.type = 'button';
@@ -67,29 +72,39 @@
     if (event.target !== toggle && !event.repeat && !event.ctrlKey && !event.metaKey) play();
   }
   function visibility() {
-    if (document.hidden) music.pause();
+    if (document.hidden) { music.autoplay = false; music.pause(); }
     else play();
   }
   toggle.onclick = () => {
     muted = !music.paused;
     try { localStorage.setItem(pref, muted ? 'yes' : 'no'); } catch {}
+    music.autoplay = false;
     if (muted) music.pause();
     else play();
     label();
   };
   music.onplaying = music.onpause = label;
   document.body.append(toggle);
+  // Honor an explicit mute on subsequent visits.
+  music.autoplay = !muted && !document.hidden;
+  music.addEventListener('playing', () => { music.autoplay = false; }, {once:true});
   label();
-  document.addEventListener('click', resume, true);
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'click']) {
+    window.addEventListener(type, resume, true);
+  }
   document.addEventListener('keydown', resume, true);
   document.addEventListener('visibilitychange', visibility);
   window.addEventListener('pageshow', play);
   play();
   function stopMusic() {
     muted = true;
+    music.autoplay = false;
     music.pause();
+    credit.remove();
     toggle.remove();
-    document.removeEventListener('click', resume, true);
+    for (const type of ['pointerdown', 'pointerup', 'touchend', 'click']) {
+      window.removeEventListener(type, resume, true);
+    }
     document.removeEventListener('keydown', resume, true);
     document.removeEventListener('visibilitychange', visibility);
     window.removeEventListener('pageshow', play);
