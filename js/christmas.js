@@ -42,9 +42,62 @@
       })), {duration, delay:-Math.random()*duration, iterations:Infinity});
     }
   }
+  const music = new Audio(new URL('../audio/boa-carol.mp3', document.currentScript.src).href);
+  music.loop = true;
+  music.volume = 0.26;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.style.cssText = 'position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:16px;z-index:2147483646;min-height:44px;padding:0 16px;border-radius:24px;background:#113b54e6;color:white;border:1px solid #ffffff66;font:600 14px sans-serif;cursor:pointer';
+  const labels = ({
+    ko:['캐롤 켜기','캐롤 끄기'], en:['Play music','Mute music'],
+    ja:['音楽を再生','音楽を停止'], zh:['播放音乐','关闭音乐'], ru:['Включить музыку','Выключить музыку']
+  })[location.pathname.split('/')[1]] || ['캐롤 켜기','캐롤 끄기'];
+  const pref = 'boa-carol-2026-muted';
+  let muted = false;
+  try { muted = localStorage.getItem(pref) === 'yes'; } catch {}
+  function label() {
+    toggle.textContent = '♫  ' + labels[+!music.paused];
+  }
+  function play() {
+    if (!muted && Date.now() < end && !document.hidden && music.paused) {
+      music.play().catch(label);
+    }
+  }
+  function resume(event) {
+    if (event.target !== toggle && !event.repeat && !event.ctrlKey && !event.metaKey) play();
+  }
+  function visibility() {
+    if (document.hidden) music.pause();
+    else play();
+  }
+  toggle.onclick = () => {
+    muted = !music.paused;
+    try { localStorage.setItem(pref, muted ? 'yes' : 'no'); } catch {}
+    if (muted) music.pause();
+    else play();
+    label();
+  };
+  music.onplaying = music.onpause = label;
+  document.body.append(toggle);
+  label();
+  document.addEventListener('click', resume);
+  document.addEventListener('keydown', resume);
+  document.addEventListener('visibilitychange', visibility);
+  window.addEventListener('pageshow', play);
+  play();
+  function stopMusic() {
+    muted = true;
+    music.pause();
+    toggle.remove();
+    document.removeEventListener('click', resume);
+    document.removeEventListener('keydown', resume);
+    document.removeEventListener('visibilitychange', visibility);
+    window.removeEventListener('pageshow', play);
+  }
   function expire() {
     if (Date.now() < end) return;
     clearTimeout(timer);
+    stopMusic();
     hat.remove();
     logo.style.position = oldPosition;
     snow.remove();
